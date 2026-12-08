@@ -36,6 +36,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_delete = sub.add_parser("delete", help="Видалити запис за номером.")
     p_delete.add_argument("number", type=int, help="Номер запису (1..n).")
 
+    p_print = sub.add_parser("print", help="Сформувати PDF-файл зі списком та QR-кодом.")
+    p_print.add_argument("-o", "--output", default=None, help="Шлях до вихідного PDF-файлу.")
+
     sub.add_parser("count", help="Порахувати кількість записів.")
     sub.add_parser("clear", help="Очистити список.")
     sub.add_parser("backup", help="Створити резервну копію файлу даних.")
@@ -54,7 +57,7 @@ def _ask_int(prompt: str) -> int:
 def repl() -> None:
     entries = functions.get_entries()
     while True:
-        print("\nКоманди: show, filter, add, edit, toggle, delete, count, clear, backup, exit")
+        print("\nКоманди: show, filter, add, edit, toggle, delete, count, clear, backup, print, exit")
         action = input("> ").strip().lower()
 
         try:
@@ -98,6 +101,9 @@ def repl() -> None:
                 commands.do_clear(entries)
             elif action == "backup":
                 commands.do_backup(entries)
+            elif action == "print":
+                out = input("Шлях до PDF (Enter для data/draft_report.pdf): ").strip()
+                commands.do_print(entries, output_path=out if out else None)
             else:
                 print("Невідома команда.")
         except (ValueError, IndexError, OSError) as exc:
@@ -141,6 +147,8 @@ def run_from_args(args: argparse.Namespace) -> int:
             commands.do_clear(entries)
         elif args.command == "backup":
             commands.do_backup(entries)
+        elif args.command == "print":
+            commands.do_print(entries, output_path=args.output)
         return 0
     except (ValueError, IndexError, OSError) as exc:
         print(f"[Помилка]: {exc}", file=sys.stderr)

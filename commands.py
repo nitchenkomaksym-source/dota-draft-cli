@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import core
+from printer import Printer
 
 
 def print_entries(entries: list[dict[str, Any]], role_filter: str | None = None) -> None:
@@ -94,3 +96,9 @@ def do_backup(entries: list[dict[str, Any]]) -> bool:
     backup_path = core.backup_entries()
     print(f"Резервну копію створено: {backup_path}")
     return True
+
+
+def do_print(entries: list[dict[str, Any]], output_path: str | None = None) -> Path:
+    saved_path = Printer().export_pdf(entries, output_path=output_path)
+    print(f"PDF-звіт збережено у файл: {saved_path}")
+    return saved_path
